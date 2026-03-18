@@ -382,6 +382,120 @@
             background: #f5f5f5;
         }
 
+        /* Audio upload */
+        .upload-zone {
+            border: 2px dashed #ccc;
+            border-radius: 12px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #fafafa;
+            margin-bottom: 20px;
+        }
+
+        .upload-zone:hover,
+        .upload-zone.dragover {
+            border-color: #2c3e50;
+            background: #f0f4f8;
+        }
+
+        .upload-zone p {
+            color: #999;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        .upload-zone .upload-icon {
+            font-size: 36px;
+            color: #ccc;
+        }
+
+        .audio-preview {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .audio-preview audio {
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        .audio-preview .file-info {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .copy-btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .copy-btn:hover {
+            background: #2980b9;
+        }
+
+        .copy-btn.copied {
+            background: #27ae60;
+        }
+
+        .analysis-tip {
+            background: #fdf6ec;
+            border: 1px solid #f0d9a0;
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-size: 13px;
+            color: #7d6530;
+            line-height: 1.6;
+            margin-bottom: 16px;
+        }
+
+        .transcript-box {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 16px;
+            max-height: 200px;
+            overflow-y: auto;
+            font-size: 13px;
+            line-height: 1.8;
+            color: #444;
+            margin-bottom: 16px;
+        }
+
+        .collapsible-toggle {
+            background: none;
+            border: none;
+            color: #3498db;
+            cursor: pointer;
+            font-size: 13px;
+            padding: 4px 0;
+        }
+
+        .collapsible-toggle:hover {
+            text-decoration: underline;
+        }
+
+        .collapsible-content {
+            display: none;
+            margin-top: 8px;
+        }
+
+        .collapsible-content.open {
+            display: block;
+        }
+
         @media (max-width: 600px) {
             .form-row {
                 flex-direction: column;
@@ -418,6 +532,7 @@
 <div class="container">
     <div class="tabs">
         <button class="tab-btn active" data-tab="add">新增记录</button>
+        <button class="tab-btn" data-tab="audio">课堂分析</button>
         <button class="tab-btn" data-tab="list">历史记录</button>
         <button class="tab-btn" data-tab="problems">问题追踪</button>
         <button class="tab-btn" data-tab="stats">统计</button>
@@ -541,6 +656,88 @@
             <div id="tag-stats" style="margin-top:12px;"></div>
         </div>
     </div>
+
+    <!-- Tab: Lesson Analysis -->
+    <div id="tab-audio" class="tab-content">
+        <div class="form-card">
+            <h2>课堂分析</h2>
+            <p style="font-size:13px;color:#888;margin-bottom:16px;">粘贴钢琴课的转录文字，整理老师点评和练习建议，保存为结构化的练习记录</p>
+
+            <div class="form-group">
+                <label>课堂转录文字</label>
+                <textarea id="lesson-transcript" style="min-height:180px;" placeholder="将转录软件生成的课堂文字粘贴到这里...&#10;&#10;包含老师的点评、教学指导、对弹奏的评价等内容。"></textarea>
+            </div>
+
+            <div class="analysis-tip">
+                <strong>提示：</strong>粘贴文字后，可以点击下方按钮复制内容，发送给你常用的 AI 工具（如 ChatGPT、豆包、Kimi 等）帮你分析，然后将分析结果填入下面的表单。
+            </div>
+
+            <div style="margin-bottom:20px;">
+                <button class="copy-btn" id="copy-transcript-btn" onclick="copyTranscript()">&#128203; 一键复制转录文字（用于发给 AI 分析）</button>
+            </div>
+
+            <div class="form-group">
+                <label>日期</label>
+                <input type="date" id="lesson-date">
+            </div>
+
+            <div class="form-group">
+                <label>曲目名称</label>
+                <input type="text" id="lesson-piece" placeholder="本次课涉及的曲目，如：小奏鸣曲 Op.36 No.1">
+            </div>
+
+            <div class="form-group">
+                <label>课堂摘要</label>
+                <textarea id="lesson-summary" placeholder="简要概括本次课的主要内容和整体情况"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>老师点评</label>
+                <textarea id="lesson-feedback" placeholder="老师对弹奏的评价，包括表扬和需要改进的地方"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>发现的问题</label>
+                <textarea id="lesson-problems" placeholder="学生弹奏中存在的具体问题，如：第12小节右手跑动不均匀..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>练习建议</label>
+                <textarea id="lesson-suggestions" placeholder="针对问题的练习方法和建议，如：慢速分手练习，注意指法..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>分类标签</label>
+                <div class="tag-group" id="lesson-tag-group">
+                    <span class="tag-option" data-tag="技巧">技巧</span>
+                    <span class="tag-option" data-tag="节奏">节奏</span>
+                    <span class="tag-option" data-tag="指法">指法</span>
+                    <span class="tag-option" data-tag="乐理">乐理</span>
+                    <span class="tag-option" data-tag="表现力">表现力</span>
+                    <span class="tag-option" data-tag="踏板">踏板</span>
+                    <span class="tag-option" data-tag="视奏">视奏</span>
+                    <span class="tag-option" data-tag="背谱">背谱</span>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>课时时长（分钟）</label>
+                    <input type="number" id="lesson-duration" placeholder="45" min="0">
+                </div>
+            </div>
+
+            <button class="btn btn-primary" onclick="saveLessonAnalysis()">保存课堂记录</button>
+        </div>
+
+        <!-- Analysis history -->
+        <div class="form-card" style="margin-top:16px;">
+            <h2>历史课堂记录</h2>
+            <div id="analysis-history-list">
+                <div class="empty-state"><p>暂无课堂分析记录</p></div>
+            </div>
+        </div>
+    </div>
 </div>
 
 <script>
@@ -553,7 +750,7 @@
         localStorage.setItem('piano_records', JSON.stringify(records));
     }
 
-    // Tab switching
+    // ===== Tab switching =====
     document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
             document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -564,11 +761,12 @@
             if (btn.dataset.tab === 'list') renderList();
             if (btn.dataset.tab === 'problems') renderProblems();
             if (btn.dataset.tab === 'stats') renderStats();
+            if (btn.dataset.tab === 'audio') renderAnalysisHistory();
         });
     });
 
-    // Tag selection
-    document.querySelectorAll('.tag-option').forEach(tag => {
+    // Tag selection for add-record tab
+    document.querySelectorAll('#tag-group .tag-option').forEach(tag => {
         tag.addEventListener('click', () => {
             tag.classList.toggle('selected');
         });
@@ -577,7 +775,7 @@
     // Set today's date
     document.getElementById('record-date').value = new Date().toISOString().split('T')[0];
 
-    // Save record
+    // ===== Save record =====
     function saveRecord() {
         const editId = document.getElementById('edit-id').value;
         const date = document.getElementById('record-date').value;
@@ -588,7 +786,7 @@
         const solutions = document.getElementById('record-solutions').value.trim();
         const status = document.getElementById('record-status').value;
         const duration = parseInt(document.getElementById('record-duration').value) || 0;
-        const tags = Array.from(document.querySelectorAll('.tag-option.selected')).map(t => t.dataset.tag);
+        const tags = Array.from(document.querySelectorAll('#tag-group .tag-option.selected')).map(t => t.dataset.tag);
 
         if (!piece && !focus && !problems) {
             alert('请至少填写曲目名称、练习重点或存在的问题');
@@ -615,6 +813,8 @@
             const idx = records.findIndex(r => r.id === editId);
             if (idx >= 0) {
                 record.createdAt = records[idx].createdAt;
+                record.teacherFeedback = records[idx].teacherFeedback;
+                record.transcript = records[idx].transcript;
                 records[idx] = record;
             }
         } else {
@@ -637,7 +837,7 @@
         document.getElementById('record-status').value = 'open';
         document.getElementById('record-duration').value = '';
         document.getElementById('record-date').value = new Date().toISOString().split('T')[0];
-        document.querySelectorAll('.tag-option').forEach(t => t.classList.remove('selected'));
+        document.querySelectorAll('#tag-group .tag-option').forEach(t => t.classList.remove('selected'));
         document.getElementById('form-title').textContent = '新增练习记录';
         document.getElementById('save-btn').textContent = '保存记录';
         document.getElementById('cancel-edit-btn').style.display = 'none';
@@ -662,7 +862,7 @@
         document.getElementById('record-status').value = r.status;
         document.getElementById('record-duration').value = r.duration || '';
 
-        document.querySelectorAll('.tag-option').forEach(t => {
+        document.querySelectorAll('#tag-group .tag-option').forEach(t => {
             t.classList.toggle('selected', r.tags && r.tags.includes(t.dataset.tag));
         });
 
@@ -670,7 +870,6 @@
         document.getElementById('save-btn').textContent = '更新记录';
         document.getElementById('cancel-edit-btn').style.display = 'inline-block';
 
-        // Switch to add tab
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
         document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
         document.querySelector('[data-tab="add"]').classList.add('active');
@@ -680,8 +879,7 @@
 
     function deleteRecord(id) {
         if (!confirm('确定要删除这条记录吗？')) return;
-        const records = getData().filter(r => r.id !== id);
-        setData(records);
+        setData(getData().filter(r => r.id !== id));
         renderList();
         renderProblems();
     }
@@ -711,14 +909,13 @@
         return div.innerHTML;
     }
 
-    // Render history list
+    // ===== Render history list =====
     function renderList() {
         const records = getData();
         const search = document.getElementById('filter-search').value.toLowerCase();
         const statusFilter = document.getElementById('filter-status').value;
         const tagFilter = document.getElementById('filter-tag').value;
 
-        // Populate tag filter
         const allTags = new Set();
         records.forEach(r => (r.tags || []).forEach(t => allTags.add(t)));
         const tagSelect = document.getElementById('filter-tag');
@@ -732,7 +929,7 @@
             if (statusFilter && r.status !== statusFilter) return false;
             if (tagFilter && !(r.tags || []).includes(tagFilter)) return false;
             if (search) {
-                const text = [r.piece, r.focus, r.difficulty, r.problems, r.solutions].join(' ').toLowerCase();
+                const text = [r.piece, r.focus, r.difficulty, r.problems, r.solutions, r.teacherFeedback || ''].join(' ').toLowerCase();
                 if (!text.includes(search)) return false;
             }
             return true;
@@ -754,9 +951,14 @@
                     <span class="record-date">${r.date}${r.duration ? ' | ' + r.duration + '分钟' : ''}</span>
                 </div>
                 ${r.focus ? `<div class="record-section"><div class="record-label">练习重点</div><div class="record-text">${escapeHtml(r.focus)}</div></div>` : ''}
+                ${r.teacherFeedback ? `<div class="record-section"><div class="record-label">老师点评</div><div class="record-text">${escapeHtml(r.teacherFeedback)}</div></div>` : ''}
                 ${r.difficulty ? `<div class="record-section"><div class="record-label">难点</div><div class="record-text">${escapeHtml(r.difficulty)}</div></div>` : ''}
                 ${r.problems ? `<div class="record-section"><div class="record-label">存在的问题</div><div class="record-text">${escapeHtml(r.problems)}</div></div>` : ''}
-                ${r.solutions ? `<div class="record-section"><div class="record-label">解决方案</div><div class="record-text">${escapeHtml(r.solutions)}</div></div>` : ''}
+                ${r.solutions ? `<div class="record-section"><div class="record-label">解决方案 / 练习建议</div><div class="record-text">${escapeHtml(r.solutions)}</div></div>` : ''}
+                ${r.transcript ? `<div class="record-section">
+                    <button class="collapsible-toggle" onclick="this.nextElementSibling.classList.toggle('open')">&#9654; 查看课堂转录</button>
+                    <div class="collapsible-content"><div class="transcript-box">${escapeHtml(r.transcript)}</div></div>
+                </div>` : ''}
                 ${(r.tags && r.tags.length) ? `<div class="record-tags">${r.tags.map(t => `<span class="record-tag">${t}</span>`).join('')}</div>` : ''}
                 <div class="record-actions">
                     <button class="btn btn-edit" onclick="editRecord('${r.id}')">编辑</button>
@@ -766,7 +968,7 @@
         `).join('');
     }
 
-    // Render problem tracking
+    // ===== Render problem tracking =====
     function renderProblems() {
         const records = getData();
         const filter = document.getElementById('problem-filter').value;
@@ -801,7 +1003,7 @@
         `).join('');
     }
 
-    // Render stats
+    // ===== Render stats =====
     function renderStats() {
         const records = getData();
         const totalRecords = records.length;
@@ -809,6 +1011,7 @@
         const openProblems = records.filter(r => r.status === 'open' && r.problems).length;
         const resolvedProblems = records.filter(r => r.status === 'resolved').length;
         const pieces = new Set(records.map(r => r.piece).filter(Boolean));
+        const analysisCount = records.filter(r => r.transcript).length;
 
         document.getElementById('stats-grid').innerHTML = `
             <div class="stat-card"><div class="stat-number">${totalRecords}</div><div class="stat-label">总记录数</div></div>
@@ -816,6 +1019,7 @@
             <div class="stat-card"><div class="stat-number">${Math.floor(totalMinutes / 60)}h${totalMinutes % 60}m</div><div class="stat-label">总练习时长</div></div>
             <div class="stat-card"><div class="stat-number">${openProblems}</div><div class="stat-label">待解决问题</div></div>
             <div class="stat-card"><div class="stat-number">${resolvedProblems}</div><div class="stat-label">已解决问题</div></div>
+            <div class="stat-card"><div class="stat-number">${analysisCount}</div><div class="stat-label">课堂分析</div></div>
         `;
 
         // Calendar heatmap (last 30 days)
@@ -870,7 +1074,123 @@
             `).join('') || '<p style="color:#999;font-size:13px;">暂无标签数据</p>';
     }
 
-    // Export / Import
+    // ===== Lesson Analysis tab =====
+    // Tag selection for lesson tab
+    document.querySelectorAll('#lesson-tag-group .tag-option').forEach(tag => {
+        tag.addEventListener('click', () => {
+            tag.classList.toggle('selected');
+        });
+    });
+
+    // Set today's date for lesson tab
+    document.getElementById('lesson-date').value = new Date().toISOString().split('T')[0];
+
+    function copyTranscript() {
+        const text = document.getElementById('lesson-transcript').value.trim();
+        if (!text) {
+            alert('请先粘贴课堂转录文字');
+            return;
+        }
+
+        const prompt = '以下是钢琴课堂的转录文本，请帮我分析并整理出：\n1. 课堂摘要\n2. 涉及的曲目\n3. 老师点评（表扬和需要改进的地方）\n4. 发现的具体问题\n5. 针对性练习建议\n\n---\n' + text;
+
+        navigator.clipboard.writeText(prompt).then(() => {
+            const btn = document.getElementById('copy-transcript-btn');
+            btn.classList.add('copied');
+            btn.innerHTML = '&#10003; 已复制！去 AI 工具中粘贴分析';
+            setTimeout(() => {
+                btn.classList.remove('copied');
+                btn.innerHTML = '&#128203; 一键复制转录文字（用于发给 AI 分析）';
+            }, 3000);
+        }).catch(() => {
+            // Fallback for older browsers
+            const ta = document.createElement('textarea');
+            ta.value = prompt;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            alert('已复制到剪贴板');
+        });
+    }
+
+    function saveLessonAnalysis() {
+        const transcript = document.getElementById('lesson-transcript').value.trim();
+        const piece = document.getElementById('lesson-piece').value.trim();
+        const summary = document.getElementById('lesson-summary').value.trim();
+        const feedback = document.getElementById('lesson-feedback').value.trim();
+        const problems = document.getElementById('lesson-problems').value.trim();
+        const suggestions = document.getElementById('lesson-suggestions').value.trim();
+        const date = document.getElementById('lesson-date').value;
+        const duration = parseInt(document.getElementById('lesson-duration').value) || 0;
+        const tags = Array.from(document.querySelectorAll('#lesson-tag-group .tag-option.selected')).map(t => t.dataset.tag);
+
+        if (!piece && !summary && !feedback && !problems) {
+            alert('请至少填写曲目名称、课堂摘要、老师点评或发现的问题');
+            return;
+        }
+
+        const records = getData();
+
+        const record = {
+            id: Date.now().toString(),
+            date: date,
+            piece: piece || '课堂记录',
+            focus: summary,
+            difficulty: '',
+            problems: problems,
+            solutions: suggestions,
+            status: problems ? 'open' : 'resolved',
+            duration: duration,
+            tags: tags,
+            teacherFeedback: feedback,
+            transcript: transcript,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+        };
+
+        records.unshift(record);
+        setData(records);
+        alert('课堂记录已保存！可在"历史记录"中查看。');
+        clearLessonForm();
+        renderAnalysisHistory();
+    }
+
+    function clearLessonForm() {
+        document.getElementById('lesson-transcript').value = '';
+        document.getElementById('lesson-piece').value = '';
+        document.getElementById('lesson-summary').value = '';
+        document.getElementById('lesson-feedback').value = '';
+        document.getElementById('lesson-problems').value = '';
+        document.getElementById('lesson-suggestions').value = '';
+        document.getElementById('lesson-date').value = new Date().toISOString().split('T')[0];
+        document.getElementById('lesson-duration').value = '';
+        document.querySelectorAll('#lesson-tag-group .tag-option').forEach(t => t.classList.remove('selected'));
+    }
+
+    // ===== Render analysis history =====
+    function renderAnalysisHistory() {
+        const records = getData().filter(r => r.transcript);
+        const container = document.getElementById('analysis-history-list');
+
+        if (records.length === 0) {
+            container.innerHTML = '<div class="empty-state"><p>暂无课堂分析记录</p></div>';
+            return;
+        }
+
+        container.innerHTML = records.map(r => `
+            <div class="record-card" style="margin-bottom:12px;">
+                <div class="record-header">
+                    <span class="record-title">${escapeHtml(r.piece || '课堂分析')}</span>
+                    <span class="record-date">${r.date}</span>
+                </div>
+                ${r.focus ? `<div class="record-section"><div class="record-label">摘要</div><div class="record-text" style="font-size:13px;">${escapeHtml(r.focus)}</div></div>` : ''}
+                ${r.problems ? `<div class="record-section"><div class="record-label">问题</div><div class="record-text" style="font-size:13px;">${escapeHtml(r.problems)}</div></div>` : ''}
+            </div>
+        `).join('');
+    }
+
+    // ===== Export / Import =====
     function exportData() {
         const data = getData();
         const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -879,11 +1199,6 @@
         a.download = `piano_records_${new Date().toISOString().split('T')[0]}.json`;
         a.click();
         URL.revokeObjectURL(a.href);
-    }
-
-    // Register Service Worker for PWA
-    if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js');
     }
 
     function importData(event) {
@@ -913,6 +1228,11 @@
         };
         reader.readAsText(file);
         event.target.value = '';
+    }
+
+    // Register Service Worker for PWA
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js');
     }
 </script>
 
