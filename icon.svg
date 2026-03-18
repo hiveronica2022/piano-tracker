@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
+  <rect width="192" height="192" rx="32" fill="#2c3e50"/>
+  <g transform="translate(32, 48)">
+    <!-- Piano keys -->
+    <rect x="0" y="0" width="24" height="96" rx="2" fill="white"/>
+    <rect x="26" y="0" width="24" height="96" rx="2" fill="white"/>
+    <rect x="52" y="0" width="24" height="96" rx="2" fill="white"/>
+    <rect x="78" y="0" width="24" height="96" rx="2" fill="white"/>
+    <rect x="104" y="0" width="24" height="96" rx="2" fill="white"/>
+    <!-- Black keys -->
+    <rect x="16" y="0" width="16" height="60" rx="2" fill="#2c3e50"/>
+    <rect x="42" y="0" width="16" height="60" rx="2" fill="#2c3e50"/>
+    <rect x="88" y="0" width="16" height="60" rx="2" fill="#2c3e50"/>
+    <rect x="114" y="0" width="16" height="60" rx="2" fill="#2c3e50"/>
+  </g>
+</svg>

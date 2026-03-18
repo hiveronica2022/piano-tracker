@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>钢琴学习记录</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <meta name="theme-color" content="#2c3e50">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="钢琴记录">
+    <link rel="apple-touch-icon" href="icon.svg">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: #f5f0eb;
+            color: #333;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            letter-spacing: 2px;
+        }
+
+        .header p {
+            font-size: 13px;
+            opacity: 0.8;
+            margin-top: 4px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Tab navigation */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            background: white;
+            color: #666;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+
+        .tab-btn.active {
+            background: #2c3e50;
+            color: white;
+        }
+
+        .tab-btn:hover:not(.active) {
+            background: #eee;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Form styles */
+        .form-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            margin-bottom: 20px;
+        }
+
+        .form-card h2 {
+            font-size: 18px;
+            margin-bottom: 16px;
+            color: #2c3e50;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 6px;
+            color: #555;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #2c3e50;
+        }
+
+        .form-group textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 12px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        .tag-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .tag-option {
+            padding: 6px 14px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .tag-option.selected {
+            background: #2c3e50;
+            color: white;
+            border-color: #2c3e50;
+        }
+
+        .btn {
+            padding: 10px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #2c3e50;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1a252f;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+            font-size: 12px;
+            padding: 6px 12px;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+
+        .btn-edit {
+            background: #3498db;
+            color: white;
+            font-size: 12px;
+            padding: 6px 12px;
+        }
+
+        .btn-edit:hover {
+            background: #2980b9;
+        }
+
+        /* Record list */
+        .record-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            border-left: 4px solid #2c3e50;
+        }
+
+        .record-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .record-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .record-date {
+            font-size: 12px;
+            color: #999;
+            white-space: nowrap;
+            margin-left: 12px;
+        }
+
+        .record-section {
+            margin-bottom: 10px;
+        }
+
+        .record-section:last-of-type {
+            margin-bottom: 0;
+        }
+
+        .record-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #888;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .record-text {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #444;
+            white-space: pre-wrap;
+        }
+
+        .record-tags {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .record-tag {
+            font-size: 11px;
+            padding: 3px 10px;
+            border-radius: 12px;
+            background: #ecf0f1;
+            color: #555;
+        }
+
+        .record-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .status-badge {
+            display: inline-block;
+            font-size: 11px;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-weight: 500;
+        }
+
+        .status-open { background: #ffeaa7; color: #856404; }
+        .status-working { background: #74b9ff; color: #004085; }
+        .status-resolved { background: #a8e6cf; color: #155724; }
+
+        /* Filter bar */
+        .filter-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-bar select,
+        .filter-bar input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 13px;
+            background: white;
+        }
+
+        .filter-bar input {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        /* Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+        }
+
+        .stat-number {
+            font-size: 28px;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #999;
+            margin-top: 4px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+        }
+
+        /* Export/Import buttons */
+        .data-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+            margin-bottom: 16px;
+        }
+
+        .btn-sm {
+            font-size: 12px;
+            padding: 6px 14px;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+            background: white;
+            cursor: pointer;
+            color: #555;
+        }
+
+        .btn-sm:hover {
+            background: #f5f5f5;
+        }
+
+        @media (max-width: 600px) {
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+
+            .tabs {
+                flex-wrap: wrap;
+            }
+
+            .tab-btn {
+                font-size: 13px;
+                padding: 8px 12px;
+            }
+
+            .record-header {
+                flex-direction: column;
+            }
+
+            .record-date {
+                margin-left: 0;
+                margin-top: 4px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>钢琴学习记录</h1>
+    <p>记录每一次进步</p>
+</div>
+
+<div class="container">
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="add">新增记录</button>
+        <button class="tab-btn" data-tab="list">历史记录</button>
+        <button class="tab-btn" data-tab="problems">问题追踪</button>
+        <button class="tab-btn" data-tab="stats">统计</button>
+    </div>
+
+    <!-- Tab: Add Record -->
+    <div id="tab-add" class="tab-content active">
+        <div class="form-card">
+            <h2 id="form-title">新增练习记录</h2>
+            <input type="hidden" id="edit-id" value="">
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>日期</label>
+                    <input type="date" id="record-date">
+                </div>
+                <div class="form-group">
+                    <label>曲目名称</label>
+                    <input type="text" id="record-piece" placeholder="如：小奏鸣曲 Op.36 No.1">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>练习重点</label>
+                <textarea id="record-focus" placeholder="本次练习的重点内容，如：右手分句练习、踏板运用..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>难点</label>
+                <textarea id="record-difficulty" placeholder="遇到的困难之处，如：左右手配合、节奏不稳..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>存在的问题</label>
+                <textarea id="record-problems" placeholder="具体问题描述，如：第12小节右手跑动不均匀..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>解决方案 / 老师建议</label>
+                <textarea id="record-solutions" placeholder="建议的解决方法，如：慢速分手练习，注意指法1-2-3-5..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>分类标签</label>
+                <div class="tag-group" id="tag-group">
+                    <span class="tag-option" data-tag="技巧">技巧</span>
+                    <span class="tag-option" data-tag="节奏">节奏</span>
+                    <span class="tag-option" data-tag="指法">指法</span>
+                    <span class="tag-option" data-tag="乐理">乐理</span>
+                    <span class="tag-option" data-tag="表现力">表现力</span>
+                    <span class="tag-option" data-tag="踏板">踏板</span>
+                    <span class="tag-option" data-tag="视奏">视奏</span>
+                    <span class="tag-option" data-tag="背谱">背谱</span>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>问题状态</label>
+                    <select id="record-status">
+                        <option value="open">待解决</option>
+                        <option value="working">改进中</option>
+                        <option value="resolved">已解决</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>练习时长（分钟）</label>
+                    <input type="number" id="record-duration" placeholder="30" min="0">
+                </div>
+            </div>
+
+            <button class="btn btn-primary" id="save-btn" onclick="saveRecord()">保存记录</button>
+            <button class="btn" id="cancel-edit-btn" onclick="cancelEdit()" style="display:none; margin-left:8px;">取消编辑</button>
+        </div>
+    </div>
+
+    <!-- Tab: History List -->
+    <div id="tab-list" class="tab-content">
+        <div class="data-actions">
+            <button class="btn-sm" onclick="exportData()">导出数据</button>
+            <button class="btn-sm" onclick="document.getElementById('import-file').click()">导入数据</button>
+            <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
+        </div>
+        <div class="filter-bar">
+            <input type="text" id="filter-search" placeholder="搜索曲目或内容..." oninput="renderList()">
+            <select id="filter-status" onchange="renderList()">
+                <option value="">全部状态</option>
+                <option value="open">待解决</option>
+                <option value="working">改进中</option>
+                <option value="resolved">已解决</option>
+            </select>
+            <select id="filter-tag" onchange="renderList()">
+                <option value="">全部标签</option>
+            </select>
+        </div>
+        <div id="record-list"></div>
+    </div>
+
+    <!-- Tab: Problem Tracking -->
+    <div id="tab-problems" class="tab-content">
+        <div class="filter-bar">
+            <select id="problem-filter" onchange="renderProblems()">
+                <option value="open">待解决</option>
+                <option value="working">改进中</option>
+                <option value="all">全部</option>
+                <option value="resolved">已解决</option>
+            </select>
+        </div>
+        <div id="problem-list"></div>
+    </div>
+
+    <!-- Tab: Stats -->
+    <div id="tab-stats" class="tab-content">
+        <div class="stats-grid" id="stats-grid"></div>
+        <div class="form-card">
+            <h2>最近30天练习情况</h2>
+            <div id="calendar-heatmap" style="margin-top:12px;"></div>
+        </div>
+        <div class="form-card" style="margin-top:16px;">
+            <h2>常见问题标签分布</h2>
+            <div id="tag-stats" style="margin-top:12px;"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Data management
+    function getData() {
+        return JSON.parse(localStorage.getItem('piano_records') || '[]');
+    }
+
+    function setData(records) {
+        localStorage.setItem('piano_records', JSON.stringify(records));
+    }
+
+    // Tab switching
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+
+            if (btn.dataset.tab === 'list') renderList();
+            if (btn.dataset.tab === 'problems') renderProblems();
+            if (btn.dataset.tab === 'stats') renderStats();
+        });
+    });
+
+    // Tag selection
+    document.querySelectorAll('.tag-option').forEach(tag => {
+        tag.addEventListener('click', () => {
+            tag.classList.toggle('selected');
+        });
+    });
+
+    // Set today's date
+    document.getElementById('record-date').value = new Date().toISOString().split('T')[0];
+
+    // Save record
+    function saveRecord() {
+        const editId = document.getElementById('edit-id').value;
+        const date = document.getElementById('record-date').value;
+        const piece = document.getElementById('record-piece').value.trim();
+        const focus = document.getElementById('record-focus').value.trim();
+        const difficulty = document.getElementById('record-difficulty').value.trim();
+        const problems = document.getElementById('record-problems').value.trim();
+        const solutions = document.getElementById('record-solutions').value.trim();
+        const status = document.getElementById('record-status').value;
+        const duration = parseInt(document.getElementById('record-duration').value) || 0;
+        const tags = Array.from(document.querySelectorAll('.tag-option.selected')).map(t => t.dataset.tag);
+
+        if (!piece && !focus && !problems) {
+            alert('请至少填写曲目名称、练习重点或存在的问题');
+            return;
+        }
+
+        const records = getData();
+
+        const record = {
+            id: editId || Date.now().toString(),
+            date,
+            piece,
+            focus,
+            difficulty,
+            problems,
+            solutions,
+            status,
+            duration,
+            tags,
+            updatedAt: new Date().toISOString()
+        };
+
+        if (editId) {
+            const idx = records.findIndex(r => r.id === editId);
+            if (idx >= 0) {
+                record.createdAt = records[idx].createdAt;
+                records[idx] = record;
+            }
+        } else {
+            record.createdAt = new Date().toISOString();
+            records.unshift(record);
+        }
+
+        setData(records);
+        clearForm();
+        alert(editId ? '记录已更新' : '记录已保存');
+    }
+
+    function clearForm() {
+        document.getElementById('edit-id').value = '';
+        document.getElementById('record-piece').value = '';
+        document.getElementById('record-focus').value = '';
+        document.getElementById('record-difficulty').value = '';
+        document.getElementById('record-problems').value = '';
+        document.getElementById('record-solutions').value = '';
+        document.getElementById('record-status').value = 'open';
+        document.getElementById('record-duration').value = '';
+        document.getElementById('record-date').value = new Date().toISOString().split('T')[0];
+        document.querySelectorAll('.tag-option').forEach(t => t.classList.remove('selected'));
+        document.getElementById('form-title').textContent = '新增练习记录';
+        document.getElementById('save-btn').textContent = '保存记录';
+        document.getElementById('cancel-edit-btn').style.display = 'none';
+    }
+
+    function cancelEdit() {
+        clearForm();
+    }
+
+    function editRecord(id) {
+        const records = getData();
+        const r = records.find(rec => rec.id === id);
+        if (!r) return;
+
+        document.getElementById('edit-id').value = r.id;
+        document.getElementById('record-date').value = r.date;
+        document.getElementById('record-piece').value = r.piece;
+        document.getElementById('record-focus').value = r.focus;
+        document.getElementById('record-difficulty').value = r.difficulty;
+        document.getElementById('record-problems').value = r.problems;
+        document.getElementById('record-solutions').value = r.solutions;
+        document.getElementById('record-status').value = r.status;
+        document.getElementById('record-duration').value = r.duration || '';
+
+        document.querySelectorAll('.tag-option').forEach(t => {
+            t.classList.toggle('selected', r.tags && r.tags.includes(t.dataset.tag));
+        });
+
+        document.getElementById('form-title').textContent = '编辑记录';
+        document.getElementById('save-btn').textContent = '更新记录';
+        document.getElementById('cancel-edit-btn').style.display = 'inline-block';
+
+        // Switch to add tab
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        document.querySelector('[data-tab="add"]').classList.add('active');
+        document.getElementById('tab-add').classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function deleteRecord(id) {
+        if (!confirm('确定要删除这条记录吗？')) return;
+        const records = getData().filter(r => r.id !== id);
+        setData(records);
+        renderList();
+        renderProblems();
+    }
+
+    function updateStatus(id, newStatus) {
+        const records = getData();
+        const r = records.find(rec => rec.id === id);
+        if (r) {
+            r.status = newStatus;
+            r.updatedAt = new Date().toISOString();
+            setData(records);
+            renderProblems();
+            renderList();
+        }
+    }
+
+    // Status helpers
+    const statusLabels = { open: '待解决', working: '改进中', resolved: '已解决' };
+
+    function statusBadge(status) {
+        return `<span class="status-badge status-${status}">${statusLabels[status] || status}</span>`;
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    // Render history list
+    function renderList() {
+        const records = getData();
+        const search = document.getElementById('filter-search').value.toLowerCase();
+        const statusFilter = document.getElementById('filter-status').value;
+        const tagFilter = document.getElementById('filter-tag').value;
+
+        // Populate tag filter
+        const allTags = new Set();
+        records.forEach(r => (r.tags || []).forEach(t => allTags.add(t)));
+        const tagSelect = document.getElementById('filter-tag');
+        const currentTag = tagSelect.value;
+        tagSelect.innerHTML = '<option value="">全部标签</option>';
+        Array.from(allTags).sort().forEach(t => {
+            tagSelect.innerHTML += `<option value="${t}" ${t === currentTag ? 'selected' : ''}>${t}</option>`;
+        });
+
+        const filtered = records.filter(r => {
+            if (statusFilter && r.status !== statusFilter) return false;
+            if (tagFilter && !(r.tags || []).includes(tagFilter)) return false;
+            if (search) {
+                const text = [r.piece, r.focus, r.difficulty, r.problems, r.solutions].join(' ').toLowerCase();
+                if (!text.includes(search)) return false;
+            }
+            return true;
+        });
+
+        const container = document.getElementById('record-list');
+        if (filtered.length === 0) {
+            container.innerHTML = '<div class="empty-state"><p>暂无记录</p></div>';
+            return;
+        }
+
+        container.innerHTML = filtered.map(r => `
+            <div class="record-card">
+                <div class="record-header">
+                    <div>
+                        <span class="record-title">${escapeHtml(r.piece || '未命名曲目')}</span>
+                        ${statusBadge(r.status)}
+                    </div>
+                    <span class="record-date">${r.date}${r.duration ? ' | ' + r.duration + '分钟' : ''}</span>
+                </div>
+                ${r.focus ? `<div class="record-section"><div class="record-label">练习重点</div><div class="record-text">${escapeHtml(r.focus)}</div></div>` : ''}
+                ${r.difficulty ? `<div class="record-section"><div class="record-label">难点</div><div class="record-text">${escapeHtml(r.difficulty)}</div></div>` : ''}
+                ${r.problems ? `<div class="record-section"><div class="record-label">存在的问题</div><div class="record-text">${escapeHtml(r.problems)}</div></div>` : ''}
+                ${r.solutions ? `<div class="record-section"><div class="record-label">解决方案</div><div class="record-text">${escapeHtml(r.solutions)}</div></div>` : ''}
+                ${(r.tags && r.tags.length) ? `<div class="record-tags">${r.tags.map(t => `<span class="record-tag">${t}</span>`).join('')}</div>` : ''}
+                <div class="record-actions">
+                    <button class="btn btn-edit" onclick="editRecord('${r.id}')">编辑</button>
+                    <button class="btn btn-danger" onclick="deleteRecord('${r.id}')">删除</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // Render problem tracking
+    function renderProblems() {
+        const records = getData();
+        const filter = document.getElementById('problem-filter').value;
+
+        const withProblems = records.filter(r => r.problems && r.problems.trim());
+        const filtered = filter === 'all' ? withProblems : withProblems.filter(r => r.status === filter);
+
+        const container = document.getElementById('problem-list');
+        if (filtered.length === 0) {
+            container.innerHTML = '<div class="empty-state"><p>暂无相关问题</p></div>';
+            return;
+        }
+
+        container.innerHTML = filtered.map(r => `
+            <div class="record-card" style="border-left-color: ${r.status === 'open' ? '#e74c3c' : r.status === 'working' ? '#3498db' : '#27ae60'}">
+                <div class="record-header">
+                    <div>
+                        <span class="record-title">${escapeHtml(r.piece || '未命名')}</span>
+                        ${statusBadge(r.status)}
+                    </div>
+                    <span class="record-date">${r.date}</span>
+                </div>
+                <div class="record-section"><div class="record-label">问题</div><div class="record-text">${escapeHtml(r.problems)}</div></div>
+                ${r.solutions ? `<div class="record-section"><div class="record-label">解决方案</div><div class="record-text">${escapeHtml(r.solutions)}</div></div>` : '<div class="record-section" style="color:#999;font-size:13px;">暂无解决方案</div>'}
+                <div class="record-actions">
+                    ${r.status === 'open' ? `<button class="btn btn-edit" onclick="updateStatus('${r.id}','working')">标为改进中</button>` : ''}
+                    ${r.status !== 'resolved' ? `<button class="btn btn-edit" style="background:#27ae60" onclick="updateStatus('${r.id}','resolved')">标为已解决</button>` : ''}
+                    ${r.status === 'resolved' ? `<button class="btn btn-edit" onclick="updateStatus('${r.id}','open')">重新打开</button>` : ''}
+                    <button class="btn btn-edit" onclick="editRecord('${r.id}')">编辑</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // Render stats
+    function renderStats() {
+        const records = getData();
+        const totalRecords = records.length;
+        const totalMinutes = records.reduce((sum, r) => sum + (r.duration || 0), 0);
+        const openProblems = records.filter(r => r.status === 'open' && r.problems).length;
+        const resolvedProblems = records.filter(r => r.status === 'resolved').length;
+        const pieces = new Set(records.map(r => r.piece).filter(Boolean));
+
+        document.getElementById('stats-grid').innerHTML = `
+            <div class="stat-card"><div class="stat-number">${totalRecords}</div><div class="stat-label">总记录数</div></div>
+            <div class="stat-card"><div class="stat-number">${pieces.size}</div><div class="stat-label">曲目数</div></div>
+            <div class="stat-card"><div class="stat-number">${Math.floor(totalMinutes / 60)}h${totalMinutes % 60}m</div><div class="stat-label">总练习时长</div></div>
+            <div class="stat-card"><div class="stat-number">${openProblems}</div><div class="stat-label">待解决问题</div></div>
+            <div class="stat-card"><div class="stat-number">${resolvedProblems}</div><div class="stat-label">已解决问题</div></div>
+        `;
+
+        // Calendar heatmap (last 30 days)
+        const today = new Date();
+        const days = [];
+        for (let i = 29; i >= 0; i--) {
+            const d = new Date(today);
+            d.setDate(d.getDate() - i);
+            const dateStr = d.toISOString().split('T')[0];
+            const dayRecords = records.filter(r => r.date === dateStr);
+            const mins = dayRecords.reduce((s, r) => s + (r.duration || 0), 0);
+            days.push({ date: dateStr, count: dayRecords.length, mins, weekday: d.getDay() });
+        }
+
+        const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+        document.getElementById('calendar-heatmap').innerHTML = `
+            <div style="display:flex;flex-wrap:wrap;gap:4px;">
+                ${days.map(d => {
+                    const intensity = d.mins === 0 ? '#eee' : d.mins < 20 ? '#c6e48b' : d.mins < 45 ? '#7bc96f' : d.mins < 60 ? '#239a3b' : '#196127';
+                    return `<div title="${d.date} (${weekdays[d.weekday]}) - ${d.count}条记录, ${d.mins}分钟"
+                                style="width:28px;height:28px;background:${intensity};border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;color:${d.mins > 30 ? '#fff' : '#999'};">
+                                ${d.date.slice(8)}
+                            </div>`;
+                }).join('')}
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:11px;color:#999;">
+                <span>少</span>
+                <div style="width:16px;height:16px;background:#eee;border-radius:3px;"></div>
+                <div style="width:16px;height:16px;background:#c6e48b;border-radius:3px;"></div>
+                <div style="width:16px;height:16px;background:#7bc96f;border-radius:3px;"></div>
+                <div style="width:16px;height:16px;background:#239a3b;border-radius:3px;"></div>
+                <div style="width:16px;height:16px;background:#196127;border-radius:3px;"></div>
+                <span>多</span>
+            </div>
+        `;
+
+        // Tag distribution
+        const tagCounts = {};
+        records.forEach(r => (r.tags || []).forEach(t => { tagCounts[t] = (tagCounts[t] || 0) + 1; }));
+        const maxCount = Math.max(...Object.values(tagCounts), 1);
+
+        document.getElementById('tag-stats').innerHTML = Object.entries(tagCounts)
+            .sort((a, b) => b[1] - a[1])
+            .map(([tag, count]) => `
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                    <span style="width:60px;font-size:13px;text-align:right;">${tag}</span>
+                    <div style="flex:1;height:20px;background:#ecf0f1;border-radius:4px;overflow:hidden;">
+                        <div style="width:${(count/maxCount)*100}%;height:100%;background:#2c3e50;border-radius:4px;"></div>
+                    </div>
+                    <span style="font-size:12px;color:#999;width:30px;">${count}</span>
+                </div>
+            `).join('') || '<p style="color:#999;font-size:13px;">暂无标签数据</p>';
+    }
+
+    // Export / Import
+    function exportData() {
+        const data = getData();
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `piano_records_${new Date().toISOString().split('T')[0]}.json`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+    }
+
+    // Register Service Worker for PWA
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js');
+    }
+
+    function importData(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const imported = JSON.parse(e.target.result);
+                if (!Array.isArray(imported)) throw new Error('Invalid format');
+                const existing = getData();
+                const existingIds = new Set(existing.map(r => r.id));
+                let added = 0;
+                imported.forEach(r => {
+                    if (!existingIds.has(r.id)) {
+                        existing.push(r);
+                        added++;
+                    }
+                });
+                existing.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+                setData(existing);
+                alert(`导入成功！新增 ${added} 条记录（跳过 ${imported.length - added} 条重复记录）`);
+                renderList();
+            } catch (err) {
+                alert('导入失败：文件格式不正确');
+            }
+        };
+        reader.readAsText(file);
+        event.target.value = '';
+    }
+</script>
+
+</body>
+</html>

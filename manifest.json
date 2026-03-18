@@ -1,0 +1,17 @@
+{
+    "name": "钢琴学习记录",
+    "short_name": "钢琴记录",
+    "description": "记录和追踪孩子钢琴学习进展",
+    "start_url": "./index.html",
+    "display": "standalone",
+    "background_color": "#f5f0eb",
+    "theme_color": "#2c3e50",
+    "icons": [
+        {
+            "src": "icon.svg",
+            "sizes": "any",
+            "type": "image/svg+xml",
+            "purpose": "any"
+        }
+    ]
+}
